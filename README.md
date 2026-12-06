@@ -37,12 +37,17 @@ flowchart TD
 ```text
 .
 ├── policies/
-│   └── tagging-standard.md
+│   ├── tagging-standard.md
+│   └── diagnostic-settings-guidance.md
+├── queries/
+│   ├── availability-and-errors.kql
+│   └── resource-heartbeat.kql
 ├── runbooks/
 │   └── cost-review-checklist.md
 ├── scripts/
 │   └── resource-tag-audit.ps1
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
