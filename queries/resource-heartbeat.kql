@@ -1,0 +1,6 @@
+// Resource heartbeat coverage over the last 24 hours.
+Heartbeat
+| where TimeGenerated > ago(24h)
+| summarize LastHeartbeat = max(TimeGenerated) by Computer, _ResourceId
+| extend MinutesSinceHeartbeat = datetime_diff("minute", now(), LastHeartbeat)
+| order by MinutesSinceHeartbeat desc
