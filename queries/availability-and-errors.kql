@@ -1,0 +1,9 @@
+// Example application request failure trend.
+// Replace the table and column names if your workspace schema differs.
+AppRequests
+| where TimeGenerated > ago(24h)
+| summarize Requests = count(),
+            FailedRequests = countif(Success == false),
+            FailureRatePct = round(100.0 * countif(Success == false) / count(), 2)
+  by bin(TimeGenerated, 1h), AppRoleName
+| order by TimeGenerated desc
