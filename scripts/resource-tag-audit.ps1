@@ -16,26 +16,9 @@ if (-not (Get-AzContext)) {
 }
 
 $query = "Resources | project id, name, type, resourceGroup, subscriptionId, tags"
-$allResources = [System.Collections.Generic.List[object]]::new()
-$skipToken = $null
+$resources = @(Search-AzGraph -Query $query -First $PageSize)
 
-do {
-    $params = @{
-        Query = $query
-        First = $PageSize
-    }
-    if ($skipToken) {
-        $params.SkipToken = $skipToken
-    }
-
-    $page = Search-AzGraph @params
-    foreach ($resource in $page) {
-        $allResources.Add($resource)
-    }
-    $skipToken = $page.SkipToken
-} while ($skipToken)
-
-$findings = foreach ($resource in $allResources) {
+$findings = foreach ($resource in $resources) {
     $tagMap = @{}
     if ($null -ne $resource.tags) {
         foreach ($key in $resource.tags.Keys) {
@@ -68,7 +51,11 @@ if ($findings) {
         Write-Output "Report saved to $OutputPath"
     }
 } else {
-    Write-Output "No missing required tags found in the queried resource set."
+    Write-Output "No missing required tags found in the queried result set."
+}
+
+if ($resources.Count -eq $PageSize) {
+    Write-Warning "The result limit was reached. Re-run with a narrower scope or implement ARG pagination for a complete estate-wide audit."
 }
 
 # Read-only report: this script intentionally makes no resource changes.
